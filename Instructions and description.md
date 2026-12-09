@@ -1,4 +1,4 @@
-How to open: Download the .HTML file raw and double click to run it.
+How to open: Download the most recent .HTML file raw and double click to run it.
 You can then bookmark it in your browser so you don't have to find the file or re-download it everytime
 
 
