@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>APUSH Arcade: Periods 1–9</title>
+<meta name="claude:search" content="APUSH Arcade is a quick-fire study game for AP U.S. History, periods 1 to 9 (1491 to today). Players battle through multiple-choice questions with lives, streak combos and a timer, or race through a 'which came first' chronology challenge. Dark arcade look with a score, rank titles, a missed-question review and a shared class leaderboard and written SAQ practice.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1c1b22;--mute:#6b6878;--acc:#3b3bd6;--accI:#fff;--ok:#16a34a;--bad:#dc2626;--line:#ddd8ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13121c;--card:#1e1c2c;--ink:#f1eefc;--mute:#9a96b3;--acc:#8b8bff;--accI:#13121c;--ok:#4ade80;--bad:#f87171;--line:#34314a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13121c;--card:#1e1c2c;--ink:#f1eefc;--mute:#9a96b3;--acc:#8b8bff;--accI:#13121c;--ok:#4ade80;--bad:#f87171;--line:#34314a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:2rem;margin:.2em 0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accI);border-color:var(--acc)}
+.btn{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;font:inherit;cursor:pointer;margin-top:10px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn.main{background:var(--acc);color:var(--accI);border-color:var(--acc);font-weight:700;text-align:center}
+.btn small{display:block;opacity:.75;font-weight:400}
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.btn.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card))}
+.btn:disabled{cursor:default;opacity:.85}.btn.gone{visibility:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--acc);width:100%}
+.tag{font-size:.8rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.q{font-size:1.2rem;font-weight:650;margin:6px 0 4px}
+.why{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.big{font-size:3rem;font-weight:800;margin:0}
+.miss{border-top:1px solid var(--line);padding:10px 0;font-size:.95rem}
+.link{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;text-decoration:underline;padding:8px 0}
+input,textarea{width:100%;margin-top:8px;resize:vertical;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.lbrow{display:flex;justify-content:space-between}.me{font-weight:700;color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const PN=["","P1 · 1491–1607","P2 · 1607–1754","P3 · 1754–1800","P4 · 1800–1848","P5 · 1844–1877","P6 · 1865–1898","P7 · 1890–1945","P8 · 1945–1980","P9 · 1980–today"];
+// [period, question, [correct, wrong, wrong, wrong], why]
+const Q=[
+[1,"Which Spanish system granted colonists the right to demand labor from Native peoples?",["Encomienda","Headright system","Joint-stock company","Indentured servitude"],"Encomienda traded 'protection' and conversion for forced Native labor."],
+[1,"Which exchange of plants, animals and diseases followed Columbus's voyages?",["The Columbian Exchange","The Triangular Trade","The Atlantic Charter","The Middle Passage"],"Smallpox devastated Native populations while crops like potatoes and maize spread to Europe."],
+[1,"The Spanish casta system classified people by...",["Ancestry and race","Land owned","Religion only","Years in the colony"],"Castas ranked peninsulares, creoles, mestizos, mulattos and Natives in a racial hierarchy."],
+[1,"Which friar criticized the brutal Spanish treatment of Native Americans?",["Bartolomé de las Casas","Hernán Cortés","Juan Ponce de León","Francisco Pizarro"],"Las Casas's writings fueled debate in Spain over Native treatment."],
+[1,"What was the main economic draw of New France?",["Fur trade","Tobacco","Rice","Gold mining"],"The French traded with Native allies for furs and settled thinly."],
+[1,"Mercantilism held that colonies existed mainly to...",["Enrich the mother country","Spread democracy","Create free markets","Pay no taxes"],"Colonies supplied raw materials and bought finished goods."],
+[2,"Jamestown survived mainly thanks to which cash crop?",["Tobacco","Cotton","Indigo","Wheat"],"John Rolfe's tobacco gave Virginia a profitable export."],
+[2,"The headright system gave land to...",["Anyone who paid for a passage of a laborer","Only nobles","Freed slaves","Puritan ministers"],"It encouraged importing indentured servants and concentrated land among elites."],
+[2,"Bacon's Rebellion (1676) helped push planters toward...",["Reliance on enslaved Africans","Abolition","Peace with Natives","A royal charter"],"Landless ex-servants were dangerous, so elites shifted to race-based slavery."],
+[2,"The Mayflower Compact is an early example of...",["Self-government by consent","Royal rule","Religious toleration law","Mercantilism"],"Pilgrims agreed to make laws for the good of the colony."],
+[2,"The First Great Awakening did what?",["Challenged established church authority","Ended slavery","Created the Church of England","Banned revivals"],"Emotional preaching by Edwards and Whitefield stressed personal faith."],
+[2,"'Salutary neglect' describes Britain's policy of...",["Loosely enforcing colonial trade laws","Taxing every colony","Banning assemblies","Sending large armies"],"Light enforcement let colonial self-rule grow."],
+[3,"The Proclamation of 1763 did what?",["Barred colonists from settling west of the Appalachians","Taxed tea","Created the Stamp Act","Ended the war with France"],"Britain wanted to avoid costly wars with Native nations, angering colonists."],
+[3,"Which pamphlet argued plainly for American independence?",["Common Sense","The Federalist Papers","Poor Richard's Almanack","Letters from a Farmer"],"Thomas Paine's 1776 pamphlet reached a mass audience."],
+[3,"A key weakness of the Articles of Confederation was...",["No power to tax","A too-strong president","A national army","A national bank"],"Congress could request money but not collect taxes."],
+[3,"Shays' Rebellion pushed leaders to...",["Call the Constitutional Convention","Declare war","Free the rebels","Abolish Congress"],"It showed the weakness of the national government."],
+[3,"Anti-Federalists insisted on adding...",["A Bill of Rights","A monarch","A national bank","Term limits for judges"],"They feared a strong central government threatening liberties."],
+[3,"Hamilton's financial plan included...",["Assumption of state debts and a national bank","Free trade only","Abolishing tariffs","Printing Continentals"],"It aimed to build national credit and tied wealthy interests to the government."],
+[3,"The Alien and Sedition Acts were challenged by the...",["Virginia and Kentucky Resolutions","Hartford Convention","Missouri Compromise","Monroe Doctrine"],"Jefferson and Madison argued states could judge federal law."],
+[4,"The Louisiana Purchase (1803) was controversial for Jefferson because...",["The Constitution doesn't mention buying land","It cost too little","France refused","It excluded New Orleans"],"A strict constructionist, he used implied powers anyway."],
+[4,"Marbury v. Madison established...",["Judicial review","Nullification","Popular sovereignty","Separate but equal"],"The Court can strike down laws that violate the Constitution."],
+[4,"The Erie Canal mainly boosted...",["Trade between the Midwest and the Northeast","Southern cotton exports","Western Native alliances","Mexican trade"],"It cut shipping costs and fueled the Market Revolution."],
+[4,"The Second Great Awakening encouraged...",["Reform movements like abolition and temperance","Deism","Loyalism","Aristocracy"],"Revivals like Finney's promoted human perfectibility."],
+[4,"The Monroe Doctrine warned that...",["Europe should not colonize the Americas","The U.S. would annex Cuba","Tariffs would rise","Britain owned Oregon"],"The U.S. would oppose new European colonization in the Western Hemisphere."],
+[4,"The Indian Removal Act led to...",["The Trail of Tears","The Homestead Act","The Gadsden Purchase","The Dawes Act"],"Southeastern Native nations were forced west of the Mississippi."],
+[4,"The Nullification Crisis centered on...",["South Carolina rejecting a federal tariff","The Bank War","Texas annexation","The Fugitive Slave Act"],"Calhoun's states' rights theory clashed with Jackson."],
+[5,"The Wilmot Proviso proposed...",["Banning slavery in land won from Mexico","Annexing Cuba","Ending the war","Paying Mexico"],"It inflamed sectional tension over slavery's expansion."],
+[5,"The Compromise of 1850 included...",["A stricter Fugitive Slave Act","The Missouri Compromise line","Popular sovereignty in Kansas","Free Texas"],"California entered free; the fugitive law angered Northerners."],
+[5,"The Kansas-Nebraska Act (1854)...",["Let settlers decide on slavery, repealing the 36°30′ line","Admitted Kansas as a free state","Ended the Civil War","Banned slavery in the West"],"It sparked 'Bleeding Kansas' and the rise of the Republican Party."],
+[5,"The Dred Scott decision ruled that...",["Congress couldn't ban slavery in the territories","Slaves were citizens","Slavery was illegal","States could secede"],"Taney also held Black Americans couldn't be citizens."],
+[5,"The Emancipation Proclamation freed enslaved people...",["In Confederate-held territory","Everywhere in the U.S.","Only in border states","In the territories"],"It also made abolition a Union war aim and allowed Black enlistment."],
+[5,"Which Reconstruction amendment gave Black men the right to vote?",["15th","13th","14th","19th"],"The 13th abolished slavery; the 14th defined citizenship and equal protection."],
+[5,"Reconstruction effectively ended with...",["The Compromise of 1877","The Emancipation Proclamation","Appomattox","The Dred Scott case"],"Hayes got the presidency, and federal troops left the South."],
+[5,"Sharecropping mostly left Black farmers...",["Trapped in cycles of debt","Wealthy landowners","Out of agriculture","Voting freely"],"Credit at inflated prices bound families to the land."],
+[1,"Which empire's capital, Tenochtitlán, fell to Cortés in 1521?",["Aztec","Inca","Maya","Mississippian"],"Cortés allied with Native enemies of the Aztecs, and smallpox devastated Tenochtitlán."],
+[1,"Which factors drove European exploration in the 1400s?",["Wealth, spreading Christianity and national rivalry","Democracy and free trade","Fleeing industrialization","Scientific surveys only"],"Often summed up as gold, God and glory."],
+[1,"The Treaty of Tordesillas (1494) did what?",["Divided newly claimed lands between Spain and Portugal","Ended the Hundred Years' War","Gave England Roanoke","Created New France"],"The pope-brokered line shaped Spanish and Portuguese claims."],
+[1,"Spanish missions in the Southwest and Florida mainly aimed to...",["Convert Native peoples to Christianity","Mine silver","Train soldiers","Promote self-government"],"Missions also drew Natives into Spanish labor and culture."],
+[1,"Sugar plantations on Atlantic islands like Madeira became the model for...",["Plantation slavery in the Americas","Joint-stock companies","Town meetings","Fur trading posts"],"Portuguese and Spanish planters pioneered slave-based sugar production."],
+[1,"What happened to the English colony at Roanoke?",["It vanished by 1590","It became Jamestown","It was captured by Spain","It thrived on tobacco"],"The 'Lost Colony' left only the word Croatoan behind."],
+[1,"The defeat of the Spanish Armada (1588) helped England...",["Emerge as a rival and begin colonizing","Conquer Mexico","Make peace with France","Abandon exploration"],"Spain's naval power weakened, opening the way for English settlement."],
+[1,"Cahokia was a major city of which culture?",["Mississippian","Aztec","Iroquois","Pueblo"],"Its huge earthen mounds stood near present-day St. Louis."],
+[1,"Native societies of the Pacific Northwest were notable for...",["Complex societies built on fishing","Irrigated pueblo farming","Mound building","Horse-based buffalo hunting"],"Abundant salmon supported dense settlements without farming."],
+[1,"Why did the Columbian Exchange hurt Native populations so badly?",["Lack of immunity to Old World diseases","Famine from European crops","Treaties that moved them","Migration to Europe"],"Smallpox and measles killed an estimated majority in many regions."],
+[2,"Compared with the Chesapeake, New England was settled mainly by...",["Families seeking religious communities","Young single male laborers","Nobles seeking land grants","Convicts only"],"Puritans built tight-knit, church-centered towns."],
+[2,"Roger Williams founded Rhode Island after...",["Being banished for challenging Puritan church authority","Winning a land lottery","Fleeing Bacon's Rebellion","Converting Natives"],"He championed religious freedom and separation of church and state."],
+[2,"Pennsylvania was founded as a haven for...",["Quakers","Catholics","Puritans","Anglican bishops"],"William Penn promised religious toleration."],
+[2,"The Navigation Acts required that colonial trade...",["Pass through England on English ships","Be free of tariffs","Go only to Spain","Use colonial ships only"],"They enforced mercantilism by controlling trade."],
+[2,"The Middle Passage was...",["The forced Atlantic voyage of enslaved Africans","A trade route to Asia","A Puritan migration","A Native trade path"],"Millions were transported in brutal conditions."],
+[2,"The Pueblo Revolt (1680), led by Popé, did what?",["Drove Spanish colonists out of New Mexico","Ended slavery","Founded St. Augustine","Defeated the French"],"It was a rare successful Native uprising against colonizers."],
+[2,"Which Enlightenment idea shaped colonial political thought?",["Natural rights and consent of the governed","Divine right of kings","Predestination","Mercantilism"],"John Locke's ideas later inspired revolutionary arguments."],
+[2,"The Zenger trial (1735) helped establish that...",["Truth is a defense against libel","Juries can overturn laws","Colonists can print freely without limit","Governors can't be criticized"],"It became a landmark for freedom of the press."],
+[2,"King Philip's War (1675–76) was fought between...",["New England colonists and Native nations","England and Spain","Virginia and Maryland","France and the Iroquois"],"It devastated Native power in southern New England."],
+[2,"The Virginia House of Burgesses (1619) was...",["The first representative assembly in English America","A royal court","A Puritan church council","A Native council"],"It set a precedent for colonial self-government."],
+[3,"'No taxation without representation' meant colonists objected to...",["Taxes passed by Parliament where they had no elected voice","All taxes","Taxes on land","Taxes paid to colonial assemblies"],"They argued only their own assemblies could tax them."],
+[3,"The Intolerable (Coercive) Acts were Britain's response to...",["The Boston Tea Party","The Stamp Act","The Declaration of Independence","Shays' Rebellion"],"They closed Boston's port and unified the colonies."],
+[3,"The First Continental Congress (1774) agreed to...",["Boycott British goods","Declare independence","Form an army","Write a constitution"],"It coordinated colonial resistance."],
+[3,"The Treaty of Paris (1783)...",["Recognized U.S. independence with borders to the Mississippi","Ended the French and Indian War","Gave Florida to the U.S.","Created the Articles"],"Britain also acknowledged U.S. western claims."],
+[3,"The Northwest Ordinance (1787)...",["Set a path to statehood and banned slavery in the territory","Created Kansas","Taxed settlers","Gave land to Natives"],"It is one of the Confederation Congress's major successes."],
+[3,"The Three-Fifths Compromise counted enslaved people...",["As three-fifths of a person for representation","As full citizens","As property only","Not at all"],"It boosted Southern representation in the House."],
+[3,"The Whiskey Rebellion (1794) showed that...",["The new federal government could enforce its laws","Taxes were illegal","States could nullify law","The Articles worked"],"Washington led troops to put down the protest."],
+[3,"Washington's Neutrality Proclamation (1793) said the U.S....",["Would not take sides in the war between Britain and France","Would join France","Would join Britain","Would annex Canada"],"It aimed to protect the young nation."],
+[3,"The 'Revolution of 1800' was significant because...",["Power passed peacefully from one party to another","Adams was re-elected","The Constitution was rewritten","Jefferson became king"],"Federalists yielded to Democratic-Republicans."],
+[3,"'Republican Motherhood' held that women should...",["Raise virtuous citizens for the republic","Vote","Run for office","Own businesses freely"],"It gave women a civic role within the home."],
+[4,"The Lewis and Clark expedition was sent to...",["Explore the Louisiana Purchase","Invade Texas","Map Florida","Find the Northwest Passage in Canada"],"Jefferson also hoped to find trade routes."],
+[4,"The cotton gin made which change possible?",["Profitable short-staple cotton, expanding slavery","Cheaper textile weaving","Faster steamboats","Canal digging"],"Demand for enslaved labor rose across the Deep South."],
+[4,"The Lowell mills typically hired...",["Young unmarried women","Enslaved workers","Immigrant men only","Skilled artisans"],"They lived in company boardinghouses."],
+[4,"Gibbons v. Ogden affirmed that...",["The federal government regulates interstate commerce","States control steamboats","Courts can nullify laws","Banks are unconstitutional"],"It strengthened national power over the economy."],
+[4,"Henry Clay's American System called for...",["Tariffs, a national bank and internal improvements","Free trade","Westward land giveaways","State banks only"],"It aimed to build a self-sufficient national economy."],
+[4,"The Era of Good Feelings was marked by...",["Nationalism and the decline of the Federalist Party","Sectional conflict","Economic depression","Multiple strong parties"],"It followed the War of 1812."],
+[4,"Jacksonian democracy expanded...",["Voting rights for white men without property","Voting for all adults","The Electoral College","Federal power over states"],"It also introduced the spoils system."],
+[4,"Transcendentalists like Emerson and Thoreau emphasized...",["Individualism and intuition","Strict Calvinism","Industrial progress","Reason over nature"],"They criticized conformity and materialism."],
+[4,"William Lloyd Garrison's The Liberator demanded...",["Immediate abolition of slavery","Gradual emancipation","Colonization of freed slaves","Free soil"],"He used moral persuasion and rejected compromise."],
+[4,"Manifest Destiny was the belief that...",["The U.S. was destined to expand across the continent","Europe would colonize the West","Mexico should expand north","Natives should keep their lands"],"It justified expansion into Texas, Oregon and California."],
+[5,"The Treaty of Guadalupe Hidalgo (1848) gave the U.S....",["The Mexican Cession","Oregon","Cuba","Alaska"],"California and the Southwest became U.S. territory, reigniting the slavery debate."],
+[5,"Uncle Tom's Cabin (1852) mainly...",["Strengthened Northern antislavery sentiment","Defended slavery","Promoted colonization","Led to the Civil War directly"],"Harriet Beecher Stowe's novel stirred moral outrage."],
+[5,"The Republican Party (1854) was founded to...",["Oppose the expansion of slavery into the territories","Abolish slavery everywhere","Defend states' rights","Support the Know-Nothings"],"It united Free-Soilers, Whigs and antislavery Democrats."],
+[5,"John Brown's 1859 raid on Harpers Ferry aimed to...",["Start a slave uprising","Capture Richmond","Seize Fort Sumter","Free Kansas"],"It deepened Southern fear of the North."],
+[5,"The Union's Anaconda Plan sought to...",["Blockade and squeeze the Confederacy","Capture Richmond quickly","Invade the North","Free the slaves"],"It combined a naval blockade with control of the Mississippi."],
+[5,"Which 1863 Union victory stopped Lee's invasion of the North?",["Gettysburg","Antietam","Bull Run","Shiloh"],"Along with Vicksburg, it was a turning point."],
+[5,"Sherman's March to the Sea was an example of...",["Total war against Southern infrastructure","A Confederate raid","A naval blockade","A peace mission"],"It aimed to break the South's will and economy."],
+[5,"The Freedmen's Bureau provided freed people with...",["Education, food aid and labor contracts","Free land for all","Voting rights","Federal jobs"],"It was underfunded and ended in 1872."],
+[5,"Southern Black Codes were meant to...",["Restrict the freedom and labor of freed people","Give them land","Grant them votes","End sharecropping"],"They pushed Congress toward Radical Reconstruction."],
+[5,"Radical Republicans impeached Andrew Johnson after he...",["Obstructed congressional Reconstruction","Tried to end the war","Pardoned Lee","Refused to sign the 13th Amendment"],"He survived the Senate vote by a single vote."],
+[1,"Which conquistador toppled the Inca Empire?",["Francisco Pizarro","Hernán Cortés","Ponce de León","Hernando de Soto"],"Pizarro exploited an Inca civil war and disease."],
+[1,"Spain's first lasting settlement in what is now the U.S. was...",["St. Augustine, Florida","Jamestown","Plymouth","Santa Fe"],"Founded in 1565 to defend Spanish treasure fleets."],
+[1,"Peninsulares were...",["Spanish-born colonial elites","Mixed-race colonists","Native laborers","Enslaved Africans"],"They sat at the top of the casta hierarchy."],
+[1,"Which innovation helped Portuguese and Spanish ocean voyages?",["The caravel and improved navigation tools","The steam engine","The compass rose map only","The telegraph"],"Lateen sails and the astrolabe aided long trips."],
+[1,"Which Spanish introduction transformed Plains Native life?",["The horse","The plow","The musket only","Wheat"],"Horses made buffalo hunting and warfare more mobile."],
+[1,"The Iroquois Confederacy was...",["A political alliance of Native nations in the Northeast","A Spanish mission network","A French trading company","A Mississippian city"],"It coordinated diplomacy and war among its member nations."],
+[2,"The Maryland Toleration Act (1649) protected...",["Trinitarian Christians, including Catholics","All religions","Only Puritans","Quakers only"],"Maryland began as a haven for English Catholics."],
+[2,"The Salem witch trials (1692) reflected...",["Social and religious tensions in Puritan society","Royal power","Native uprisings","Economic boom"],"Fear, land disputes and church politics fueled accusations."],
+[2,"New Amsterdam became New York when...",["England seized it in 1664","Spain traded it","Natives sold it","France conquered it"],"The Dutch lost their North American colony to the English."],
+[2,"The triangular trade linked...",["Africa, the Americas and Europe","Asia and Africa","Spain and France","New England and the Chesapeake only"],"Goods, enslaved people and raw materials moved among the three."],
+[2,"The Stono Rebellion (1739) led to...",["Stricter slave codes in South Carolina","The end of slavery","A Spanish invasion","The Great Awakening"],"Planters tightened control after the uprising."],
+[2,"Jonathan Edwards is associated with...",["The Great Awakening","Salem trials","Bacon's Rebellion","The Zenger case"],"His fiery sermons stressed personal repentance."],
+[3,"The Boston Massacre (1770) was used by patriots to...",["Stir anger at British troops","Repeal the Stamp Act","Win Quebec","Declare independence"],"Propaganda like Paul Revere's engraving spread outrage."],
+[3,"The Battle of Saratoga (1777) mattered because it...",["Convinced France to ally with the U.S.","Ended the war","Captured Boston","Ended slavery"],"French aid was crucial to eventual victory."],
+[3,"In Federalist No. 10, Madison argued that...",["A large republic can control the dangers of factions","Parties are good","States should be sovereign","The Articles worked"],"He believed diverse interests would check one another."],
+[3,"Washington's Farewell Address warned against...",["Political parties and permanent foreign alliances","A national bank","Slavery","Westward expansion"],"It shaped early American neutrality."],
+[3,"The XYZ Affair led to...",["The Quasi-War with France","The Louisiana Purchase","Jay's Treaty","War with Britain"],"French agents demanded bribes from American diplomats."],
+[3,"Checks and balances were designed to...",["Prevent any branch from dominating","Strengthen the president","Weaken Congress","Give states veto power"],"The framers feared concentrated power."],
+[4,"A major result of the War of 1812 was...",["Growth of nationalism and American manufacturing","Loss of Canada","Return of the British","Rise of the Federalists"],"The blockade pushed domestic production."],
+[4,"After Nat Turner's rebellion (1831), Southern states...",["Tightened restrictions on enslaved and free Black people","Abolished slavery","Banned cotton","Joined abolitionists"],"It also fueled proslavery defenses."],
+[4,"The Panic of 1837 was linked to...",["Land speculation and Jackson's bank policies","The Erie Canal","The War of 1812","The cotton gin"],"It triggered a depression."],
+[4,"The Tariff of Abominations (1828) angered...",["Southerners","New England mill owners","Westerners","Immigrants"],"It raised prices on imported goods the South relied on."],
+[4,"Horace Mann is known for promoting...",["Public education","Temperance","Abolition","Women's suffrage"],"He led common school reform in Massachusetts."],
+[4,"The 'cult of domesticity' held that women should...",["Focus on home and family","Run factories","Vote","Own slaves"],"It idealized a separate women's sphere."],
+[5,"The Underground Railroad was...",["A network helping enslaved people escape to freedom","A subway","A Confederate spy ring","A railroad to California"],"Harriet Tubman was its most famous conductor."],
+[5,"The Free-Soil Party (1848) opposed...",["Expansion of slavery into the territories","All slavery","Tariffs","Immigration"],"Its motto stressed free labor on free soil."],
+[5,"After Lincoln's 1860 election, the first state to secede was...",["South Carolina","Virginia","Texas","Georgia"],"Seven Deep South states left before Lincoln took office."],
+[5,"The Battle of Antietam (1862) led Lincoln to...",["Issue the preliminary Emancipation Proclamation","Sign the 13th Amendment","Sue for peace","Draft Black soldiers"],"It gave him a Union victory from which to act."],
+[5,"The Reconstruction Acts of 1867...",["Divided the South into military districts","Ended the war","Gave land to freed people","Impeached Lincoln"],"They required new state constitutions with Black suffrage."],
+[5,"The 14th Amendment guaranteed...",["Citizenship and equal protection","Black men's vote","Abolition","Women's suffrage"],"It overturned Dred Scott."],
+[1,"Prince Henry the Navigator sponsored...",["Portuguese exploration of the African coast","Columbus's voyages","English settlement","Spanish missions"],"Portugal's early voyages opened Atlantic trade routes."],
+[1,"Columbus sailed west mainly to...",["Find a western route to Asia","Claim Canada","Spread democracy","Find gold in Florida"],"He hoped to reach the riches of the East Indies."],
+[1,"Spain could fund Columbus after...",["Completing the Reconquista in 1492","Defeating England","Conquering Mexico","Colonizing Florida"],"The conquest of Granada freed royal attention and money."],
+[1,"Pueblo peoples of the Southwest were known for...",["Irrigated farming of corn, beans and squash","Mound building","Fishing economies","Horse-based hunting"],"They lived in permanent adobe villages."],
+[1,"Which crop did Europeans introduce to the Americas?",["Sugarcane","Maize","Potatoes","Tomatoes"],"Sugar later drove plantation economies in the Caribbean and Brazil."],
+[1,"Mestizos were people of...",["Mixed European and Native ancestry","Mixed African and Native ancestry only","Spanish birth","Native birth only"],"They filled a middle rung in the casta system."],
+[1,"Elizabethan 'sea dogs' like Francis Drake mostly...",["Raided Spanish treasure ships","Founded colonies","Explored the Pacific","Traded furs"],"Their raids helped provoke war with Spain."],
+[1,"Which European power built its North American empire through alliances with the Huron and others?",["France","Spain","England","Portugal"],"French traders relied on Native partners for furs."],
+[2,"Indentured servants agreed to...",["Work for years in exchange for passage","Work for life","Receive land immediately","Serve in the army"],"Many died before gaining freedom, especially in the Chesapeake."],
+[2,"The Half-Way Covenant (1662) reflected...",["Declining religious fervor in New England","A Puritan revival","A Quaker rebellion","Royal control"],"It loosened membership rules for children of church members."],
+[2,"Anne Hutchinson was banished from Massachusetts for...",["Challenging Puritan ministers' authority","Treason","Trading with Natives","Founding a rival colony"],"Her views threatened church and gender hierarchy."],
+[2,"By the early 1700s, colonial slave codes...",["Defined enslaved people as lifelong property","Freed children","Allowed marriage","Banned punishment"],"The codes made slavery hereditary and race-based."],
+[2,"The Dominion of New England (1686) was unpopular because it...",["Ended colonial assemblies under royal control","Granted self-rule","Allowed slavery","Banned tobacco"],"It collapsed after the Glorious Revolution."],
+[2,"Georgia was founded as...",["A buffer against Spanish Florida and a haven for debtors","A Puritan refuge","A Quaker colony","A Dutch trading post"],"It originally banned slavery, though that later changed."],
+[2,"Franklin's Albany Plan (1754) proposed...",["A union of colonies for defense","Independence","New taxes","A national church"],"Colonial assemblies rejected it."],
+[2,"South Carolina's economy rested on...",["Rice and indigo grown by enslaved labor","Fur trading","Fishing","Wheat"],"Enslaved Africans brought rice-growing expertise."],
+[3,"The Treaty of Paris (1763) gave Britain...",["Canada and land east of the Mississippi","Florida only","The Louisiana Territory","The Caribbean"],"Victory left Britain with huge debts."],
+[3,"The Townshend Acts taxed...",["Imported goods like glass, paper and tea","Newspapers","Legal documents","Land"],"They provoked boycotts and the Boston Massacre."],
+[3,"Committees of Correspondence were used to...",["Share news and coordinate colonial resistance","Collect taxes","Command the army","Write laws"],"They helped unify the colonies."],
+[3,"The battles of Lexington and Concord (1775)...",["Began armed conflict in the Revolution","Ended the war","Won Quebec","Declared independence"],"The 'shot heard round the world' triggered open war."],
+[3,"Loyalists were...",["Colonists who stayed loyal to Britain","French allies","Anti-Federalists","Patriot soldiers"],"Many fled to Canada or Britain."],
+[3,"Abigail Adams urged her husband to...",["Remember women when writing new laws","End slavery","Declare war","Join the army"],"Her letter highlighted limits of revolutionary equality."],
+[3,"The Great Compromise created...",["A two-house Congress balancing large and small states","The presidency","The Bill of Rights","The Senate only"],"The House is based on population and the Senate on equal representation."],
+[3,"Jay's Treaty (1794) did what?",["Settled disputes with Britain but angered Republicans","Allied with France","Ended the Quasi-War","Bought Louisiana"],"Britain agreed to leave western forts."],
+[4,"The Embargo Act of 1807 aimed to...",["Pressure Britain and France by halting trade","Raise tariffs","Help the navy","Boost exports"],"It hurt American merchants more than the targets."],
+[4,"The Hartford Convention (1814) discredited...",["The Federalist Party","The Whigs","The Republicans","Jackson"],"It seemed unpatriotic as the war ended."],
+[4,"The Battle of New Orleans (1815) was fought...",["After the peace treaty was signed","Before the war began","During the Revolution","In 1812"],"Jackson's victory still boosted national pride."],
+[4,"The Missouri Compromise (1820) did what?",["Admitted Missouri as slave and Maine as free, with a 36°30′ line","Banned slavery","Created Kansas","Repealed the Constitution"],"It balanced slave and free states temporarily."],
+[4,"In Worcester v. Georgia, the Court ruled that...",["Cherokee lands were under federal not state authority","Natives could be removed","States could tax tribes","Slavery was legal"],"Jackson reportedly ignored the decision."],
+[4,"In the Bank War, Jackson...",["Vetoed the recharter of the Second Bank","Created the bank","Supported Biddle","Raised tariffs"],"He saw the bank as elitist."],
+[4,"The Seneca Falls Declaration of Sentiments demanded...",["Equal rights for women, including suffrage","Abolition","Temperance","Child labor laws"],"It was modeled on the Declaration of Independence."],
+[4,"Many Irish and German immigrants in the 1840s faced...",["Nativism and discrimination","Land grants","Citizenship barriers","Warm welcome"],"Famine and revolution drove migration."],
+[5,"The Mexican-American War began after...",["A border dispute following Texas annexation","The Alamo","The Gadsden Purchase","A Mexican invasion of California"],"Polk sent troops to disputed land."],
+[5,"'Bleeding Kansas' referred to...",["Violence between pro- and antislavery settlers","A war with Mexico","A Native uprising","A Civil War battle"],"Popular sovereignty turned the territory into a battleground."],
+[5,"In 1856, Preston Brooks caned Senator Charles Sumner after...",["Sumner's speech attacking slavery supporters","A duel","The Dred Scott case","The Fugitive Slave Act"],"The incident symbolized sectional hatred."],
+[5,"In the Lincoln-Douglas debates, Lincoln argued that...",["Slavery should not expand into the territories","Slavery should be abolished immediately","Popular sovereignty was just","States could secede"],"Douglas's Freeport Doctrine angered the South."],
+[5,"The Civil War began with the attack on...",["Fort Sumter","Harpers Ferry","Gettysburg","Richmond"],"The Confederates fired on the fort in April 1861."],
+[5,"Which was a Union advantage in the Civil War?",["Industry, railroads and larger population","Better generals only","Cotton exports","Foreign allies"],"The North had far more resources."],
+[5,"Lincoln's Ten Percent Plan proposed...",["Readmitting states when 10 percent of voters swore loyalty","Punishing the South","Land redistribution","Military rule"],"Radical Republicans thought it too lenient."],
+[5,"The Ku Klux Klan was formed to...",["Intimidate Black voters and Republicans","Protect freedmen","Enforce Reconstruction","Support Johnson"],"Congress passed Enforcement Acts in response."],
+[6,"The Bessemer process made which product cheap and plentiful?",["Steel","Cotton","Oil","Rubber"],"Cheap steel fueled railroads, bridges and skyscrapers."],
+[6,"The Transcontinental Railroad was completed in 1869 at...",["Promontory Summit, Utah","St. Louis","Sacramento","Omaha"],"It linked the coasts and spurred western settlement."],
+[6,"Carnegie's vertical integration meant he...",["Controlled every stage of steel production","Bought rival firms","Fixed prices with rivals","Sold stock publicly"],"Rockefeller's horizontal integration bought up competitors."],
+[6,"The Sherman Antitrust Act (1890) was meant to...",["Break up monopolies and trusts","Regulate railroads","Protect unions","Raise tariffs"],"It was weakly enforced and often used against unions."],
+[6,"Social Darwinism was used to...",["Justify wealth and inequality as natural","Support unions","Defend evolution in schools","Promote reform"],"It applied 'survival of the fittest' to society."],
+[6,"Carnegie's 'Gospel of Wealth' argued that...",["The rich should use their fortunes to benefit society","Wealth should be redistributed by law","Charity hurts the poor","Business needs no regulation"],"It encouraged philanthropy like libraries."],
+[6,"The American Federation of Labor under Gompers focused on...",["Skilled workers and bread-and-butter goals like wages and hours","Radical socialism","Unskilled workers only","Political parties"],"It was more moderate than the Knights of Labor."],
+[6,"During the Pullman Strike (1894), the federal government...",["Used an injunction and troops to break the strike","Backed the workers","Nationalized the railroads","Ignored it"],"Eugene Debs's union was crushed."],
+[6,"The Chinese Exclusion Act (1882) was the first...",["Major law restricting immigration by nationality","Citizenship law","Literacy test","Quota system"],"Nativism and labor competition drove it."],
+[6,"Plessy v. Ferguson (1896) upheld...",["'Separate but equal' segregation","School integration","Black voting","Interstate commerce"],"It gave legal cover to Jim Crow until Brown."],
+[6,"The Populist Party called for...",["Free silver, a graduated income tax and railroad regulation","The gold standard","Higher tariffs","Less democracy"],"It spoke for struggling farmers."],
+[6,"The Dawes Act (1887) aimed to...",["Break up tribal lands into individual allotments","Protect reservations","Grant Native citizenship at once","Create new treaties"],"It pushed assimilation and reduced Native landholdings."],
+[7,"The Spanish-American War (1898) left the U.S. with...",["The Philippines, Guam and Puerto Rico","Cuba as a state","Hawaii","Mexico"],"It marked the U.S. as an overseas power."],
+[7,"The Roosevelt Corollary claimed the U.S. could...",["Act as an international police power in Latin America","Annex Canada","Withdraw from the Caribbean","Join the League"],"It extended the Monroe Doctrine."],
+[7,"Muckrakers were...",["Journalists who exposed corruption and social ills","Union leaders","Trust owners","Suffragists"],"Sinclair's The Jungle helped win meat inspection laws."],
+[7,"The 19th Amendment (1920) granted...",["Women the right to vote","Direct election of senators","Income tax","Prohibition"],"It followed decades of suffrage activism."],
+[7,"The Zimmermann Telegram helped push the U.S. into WWI by...",["Proposing a German-Mexican alliance against the U.S.","Sinking the Lusitania","Attacking Pearl Harbor","Invading Belgium"],"It joined unrestricted submarine warfare in swaying opinion."],
+[7,"Wilson's Fourteen Points included...",["A League of Nations","Isolationism","Punishing Germany","Reparations"],"The Senate refused to join it."],
+[7,"The Great Migration saw African Americans...",["Move from the South to Northern cities","Return to Africa","Settle the West","Join the army"],"They sought jobs and escape from Jim Crow."],
+[7,"The Harlem Renaissance was...",["A flowering of Black art, literature and music","A labor strike","A political party","A migration"],"Writers like Langston Hughes defined it."],
+[7,"The Scopes Trial (1925) dramatized...",["The clash between fundamentalism and modern science","Prohibition","Immigration","Labor rights"],"It centered on teaching evolution."],
+[7,"Which was a cause of the Great Depression?",["Overproduction, stock speculation and bank failures","Too little credit","A trade surplus","Low taxes"],"Wealth was also unevenly distributed."],
+[7,"The Social Security Act (1935) created...",["Pensions and unemployment insurance","Public jobs","Bank insurance","Farm subsidies"],"It was a cornerstone of the New Deal."],
+[7,"The FDIC was created to...",["Insure bank deposits and restore trust","Employ youth","Regulate stocks","Aid farmers"],"It helped end the banking panic."],
+[7,"Japanese American internment was ordered by...",["Executive Order 9066","The Lend-Lease Act","The Neutrality Act","The Smith Act"],"The Court upheld it in Korematsu v. U.S."],
+[7,"Which event brought the U.S. into World War II?",["The attack on Pearl Harbor","The fall of France","The Battle of Britain","Lend-Lease"],"Congress declared war on Japan the next day."],
+[8,"The policy of containment aimed to...",["Prevent the spread of communism","Roll back Soviet borders","End NATO","Disarm quickly"],"George Kennan shaped the strategy."],
+[8,"The Truman Doctrine pledged...",["Aid to nations resisting communism, starting with Greece and Turkey","A nuclear freeze","U.S. withdrawal from Europe","Trade with the USSR"],"It marked an open commitment to containment."],
+[8,"The Marshall Plan...",["Rebuilt Western European economies","Armed South Korea","Created NATO","Aided Japan only"],"A prosperous Europe would resist communism."],
+[8,"Brown v. Board of Education (1954) ruled...",["Segregated public schools unconstitutional","Busing required","Plessy valid","Voting rights"],"It overturned Plessy in education."],
+[8,"The Montgomery Bus Boycott launched...",["Martin Luther King Jr. as a national leader","The sit-ins","The Freedom Rides","Black Power"],"It began after Rosa Parks's arrest."],
+[8,"The Cuban Missile Crisis ended when...",["The USSR removed missiles from Cuba","The U.S. invaded","Castro fell","Congress declared war"],"The U.S. pledged not to invade and quietly removed missiles from Turkey."],
+[8,"The Gulf of Tonkin Resolution...",["Gave Johnson broad power to escalate in Vietnam","Ended the war","Declared war","Created the draft"],"Congress never formally declared war."],
+[8,"The Civil Rights Act of 1964 banned...",["Discrimination in public places and employment","Literacy tests","School segregation","Poll taxes"],"It was enforced through federal power."],
+[8,"The Voting Rights Act of 1965...",["Banned literacy tests and added federal oversight","Gave women the vote","Lowered the age to 18","Ended poll taxes"],"It followed the Selma marches."],
+[8,"The Great Society included...",["Medicare, Medicaid and the War on Poverty","The New Deal","The Fair Deal","The Marshall Plan"],"LBJ expanded the federal role in social welfare."],
+[8,"McCarthyism involved...",["Accusing people of communism, often without evidence","Spying on Russia","Funding schools","Defending unions"],"It fueled the Second Red Scare."],
+[8,"The Watergate scandal led to...",["Nixon's resignation and declining trust in government","A war","Reagan's election","Impeachment trial"],"He resigned in 1974 before impeachment."],
+[9,"Reagan's economic policy emphasized...",["Tax cuts and deregulation","Higher taxes","Price controls","Wage controls"],"Supply-side economics aimed to spur growth."],
+[9,"The Cold War ended after...",["The Berlin Wall fell (1989) and the USSR dissolved (1991)","The Cuban crisis","Vietnam","The Korean War"],"Gorbachev's reforms and Reagan's diplomacy played roles."],
+[9,"The rise of the religious right in the 1980s was tied to...",["Conservative opposition to cultural change","The New Deal","Civil rights","Labor unions"],"Groups like the Moral Majority mobilized voters."],
+[9,"NAFTA (1994) created...",["A free-trade zone among the U.S., Canada and Mexico","A military alliance","A currency union","A tariff increase"],"Supporters and critics debated job effects."],
+[9,"The Persian Gulf War (1991) was fought to...",["Liberate Kuwait from Iraq","Topple Saddam","Capture Baghdad","Stop Iran"],"A U.S.-led coalition won quickly."],
+[9,"After 9/11, Congress passed...",["The Patriot Act","The Taft-Hartley Act","The Gulf Resolution","The Sedition Act"],"It expanded surveillance powers."],
+[9,"The U.S. justified the 2003 Iraq invasion mainly by citing...",["Suspected weapons of mass destruction","Kuwait","Oil prices","Iran"],"No stockpiles were found."],
+[9,"The 2008 financial crisis was triggered by...",["A housing bubble and subprime mortgages","A stock panic in 1929","Oil shocks","War spending"],"The Great Recession followed."],
+[9,"The Affordable Care Act (2010) aimed to...",["Expand health insurance coverage","Create Medicare","End Medicaid","Ban insurers"],"It added exchanges and Medicaid expansion."],
+[9,"The rise of the internet in the 1990s...",["Transformed communication, commerce and culture","Replaced TV","Ended newspapers overnight","Slowed trade"],"The digital revolution reshaped the economy."]
+];
+// [period, topic, parts, model answers]
+const SQ=[
+[1,"The Columbian Exchange",["a) Identify ONE item transferred from the Americas to Europe or Asia.","b) Explain ONE way the Columbian Exchange changed Native societies.","c) Explain ONE way it changed European societies."],["Potatoes, maize, tomatoes, tobacco or silver.","Disease killed large shares of Native populations, disrupting societies; horses also reshaped Plains life.","New crops boosted population growth and silver fueled mercantilism and trade."]],
+[1,"Spanish colonization",["a) Identify ONE Spanish system for controlling Native labor.","b) Explain ONE way Spain justified conquest.","c) Explain ONE way Native peoples responded."],["The encomienda (or repartimiento) system.","Spain claimed it was spreading Christianity and civilizing Natives.","Some allied with Spaniards against rivals (e.g., Tlaxcalans); others resisted by revolt or flight."]],
+[2,"Chesapeake vs. New England",["a) Identify ONE similarity between the two regions.","b) Explain ONE difference.","c) Explain ONE reason for that difference."],["Both had English settlers, local representative government and expansion onto Native land.","New England had family farms, towns and church-centered life; the Chesapeake relied on tobacco plantations and servants.","Different motives (religion vs. profit) and climate/geography shaped their economies."]],
+[2,"Bacon's Rebellion",["a) Identify ONE cause of Bacon's Rebellion.","b) Explain ONE effect on labor in Virginia.","c) Explain ONE way elites changed policy afterward."],["Frontier farmers resented Governor Berkeley's Native policy and elite control.","Elites feared landless servants and shifted toward enslaved African labor.","They passed slave codes creating race-based, lifelong slavery."]],
+[3,"Causes of the American Revolution",["a) Identify ONE British policy after 1763 that colonists opposed.","b) Explain ONE colonial response.","c) Explain ONE reason Britain imposed it."],["The Stamp Act, Proclamation of 1763, Townshend Acts or Tea Act.","Boycotts, protests by the Sons of Liberty, or the Continental Congress.","Britain needed to pay Seven Years' War debt and fund troops."]],
+[3,"The Constitution debate",["a) Identify ONE Federalist argument.","b) Identify ONE Anti-Federalist argument.","c) Explain ONE compromise that resulted."],["A stronger national government was needed for order, taxes and defense.","The Constitution gave too much power to the national government and lacked a bill of rights.","The Bill of Rights was added to win ratification (or the Great Compromise)."]],
+[4,"The Market Revolution",["a) Identify ONE transportation innovation.","b) Explain ONE economic effect.","c) Explain ONE social or regional effect."],["The Erie Canal, steamboat or railroad.","Lower shipping costs encouraged specialization and regional interdependence.","Cities and factory labor grew in the North, while cotton expanded slavery in the South."]],
+[4,"Antebellum reform",["a) Identify ONE reform movement.","b) Explain ONE cause of reform in this era.","c) Explain ONE obstacle reformers faced."],["Abolition, temperance, women's rights or public education.","The Second Great Awakening encouraged belief in human perfectibility.","Southern resistance, mobs, and laws denying women political rights."]],
+[5,"The sectional crisis",["a) Identify ONE way the Kansas-Nebraska Act increased tension.","b) Explain ONE other event that deepened the crisis.","c) Explain how events led to Southern secession."],["It repealed the Missouri Compromise line and sparked violence over popular sovereignty.","Dred Scott or the Fugitive Slave Act hardened Northern and Southern positions.","Lincoln's 1860 election as a Republican convinced Southern leaders that slavery was threatened."]],
+[5,"Reconstruction",["a) Identify ONE Reconstruction amendment.","b) Explain ONE way Reconstruction expanded rights.","c) Explain ONE reason Reconstruction ended or fell short."],["The 13th, 14th or 15th Amendment.","Freed people gained citizenship, voting rights, schools and Black officeholders.","The Compromise of 1877, Klan violence, Northern fatigue and sharecropping limited its success."]],
+[1,"Native societies before 1492",["a) Identify ONE Native society and its region.","b) Explain ONE way the environment shaped its economy.","c) Explain ONE way European contact disrupted it."],["The Pueblo in the Southwest, the Iroquois in the Northeast, or the Mississippian culture in the Southeast.","Pacific Northwest peoples fished salmon while Southwest peoples irrigated crops, adapting to local resources.","Disease and loss of land devastated populations and reshaped trade and warfare."]],
+[2,"The First Great Awakening",["a) Identify ONE leader of the Great Awakening.","b) Explain ONE way it challenged authority.","c) Explain ONE way it unified colonists."],["Jonathan Edwards or George Whitefield.","Revivals valued personal faith over established clergy, dividing Old Lights and New Lights.","Whitefield's tours created shared experiences across the colonies."]],
+[3,"Hamilton vs. Jefferson",["a) Identify ONE part of Hamilton's financial plan.","b) Explain ONE Jeffersonian objection.","c) Explain ONE way this conflict shaped politics."],["Assumption of state debts, a national bank or tariffs.","Jefferson believed it favored wealthy merchants and exceeded constitutional powers.","It helped create the Federalist and Democratic-Republican parties."]],
+[4,"Jacksonian democracy",["a) Identify ONE Jacksonian policy or event.","b) Explain ONE way it expanded democracy.","c) Explain ONE group harmed by it."],["The Indian Removal Act, the Bank War or the spoils system.","Property requirements fell, expanding the vote for white men, and more offices became elected.","Native nations were removed from their lands; Black and women remained excluded."]],
+[5,"The Civil War and emancipation",["a) Identify ONE Union advantage or military turning point.","b) Explain ONE way the Emancipation Proclamation changed the war.","c) Explain ONE way African Americans helped the Union."],["Industry, railroads, population, or victories at Gettysburg and Vicksburg.","It made abolition a war aim and discouraged European support for the Confederacy.","About 180,000 Black men served in the Union army and navy, and many fled slavery."]],
+[6,"Industrialization",["a) Identify ONE innovation or business practice that fueled industrial growth.","b) Explain ONE effect on workers.","c) Explain ONE response by workers or reformers."],["Bessemer steel, railroads or vertical integration.","Long hours, low wages and dangerous conditions replaced skilled craft work.","Workers formed unions like the Knights of Labor and AFL; Populists and muckrakers pushed reform."]],
+[6,"Jim Crow and Reconstruction's end",["a) Identify ONE method used to restrict Black voting.","b) Explain ONE effect of Plessy v. Ferguson.","c) Explain ONE African American response."],["Poll taxes, literacy tests, grandfather clauses or violence.","It legalized segregation under 'separate but equal.'","Booker T. Washington urged accommodation; Ida B. Wells fought lynching; many moved north."]],
+[7,"The Progressive Era",["a) Identify ONE Progressive reform.","b) Explain ONE problem it addressed.","c) Explain ONE limit of Progressivism."],["The Pure Food and Drug Act, trust-busting or the 17th/19th Amendments.","Corruption, unsafe food or monopoly power.","It largely ignored segregation and was led by middle-class, native-born reformers."]],
+[7,"The Great Depression and New Deal",["a) Identify ONE cause of the Great Depression.","b) Explain ONE effect of a New Deal program.","c) Explain ONE criticism of the New Deal."],["Stock speculation, overproduction, bank failures or unequal wealth.","Social Security provided pensions, the FDIC restored trust and the CCC created jobs.","Conservatives said government grew too much; others said it did not go far enough; WWII ended the Depression."]],
+[8,"The Cold War",["a) Identify ONE containment policy.","b) Explain ONE conflict where containment was applied.","c) Explain ONE domestic effect of the Cold War."],["The Truman Doctrine, Marshall Plan or NATO.","The Korean War or Vietnam War.","The Red Scare and McCarthyism, large defense spending and the military-industrial complex."]],
+[8,"The civil rights movement",["a) Identify ONE tactic used by activists.","b) Explain ONE legal achievement.","c) Explain ONE obstacle or limit."],["Boycotts, sit-ins, Freedom Rides or marches.","Brown v. Board, the Civil Rights Act of 1964 or the Voting Rights Act of 1965.","Southern resistance and violence, plus continued economic and de facto inequality."]],
+[9,"The end of the Cold War",["a) Identify ONE event that ended the Cold War.","b) Explain ONE way Reagan's policy contributed.","c) Explain ONE consequence for U.S. foreign policy."],["The fall of the Berlin Wall (1989) or the dissolution of the USSR (1991).","A military buildup and talks with Gorbachev pressured the Soviet economy.","The U.S. became the sole superpower and debated its global role."]],
+[9,"9/11 and its aftermath",["a) Identify ONE U.S. response to 9/11.","b) Explain ONE effect on civil liberties.","c) Explain ONE effect on foreign policy."],["The Patriot Act, Department of Homeland Security or invasion of Afghanistan.","Expanded government surveillance raised privacy concerns.","The wars in Afghanistan and Iraq and a doctrine of preemptive action."]]
+];
+const E=[["Columbus's first voyage",1492,1],["Jamestown founded",1607,2],["Mayflower Compact",1620,2],["Massachusetts Bay Colony founded",1630,2],["Bacon's Rebellion",1676,2],["Salem witch trials",1692,2],["Stono Rebellion",1739,2],["Seven Years' War begins",1754,3],["Proclamation of 1763",1763,3],["Stamp Act",1765,3],["Boston Tea Party",1773,3],["Declaration of Independence",1776,3],["Battle of Yorktown",1781,3],["Constitutional Convention",1787,3],["Alien and Sedition Acts",1798,3],["Louisiana Purchase",1803,4],["War of 1812 begins",1812,4],["Missouri Compromise",1820,4],["Monroe Doctrine",1823,4],["Erie Canal opens",1825,4],["Indian Removal Act",1830,4],["Seneca Falls Convention",1848,4],["Mexican-American War begins",1846,5],["Compromise of 1850",1850,5],["Kansas-Nebraska Act",1854,5],["Dred Scott decision",1857,5],["Fort Sumter attacked",1861,5],["Emancipation Proclamation",1863,5],["Appomattox surrender",1865,5],["Compromise of 1877",1877,5],["Cabot reaches North America",1497,1],["Cortés conquers the Aztecs",1521,1],["St. Augustine founded",1565,1],["Spanish Armada defeated",1588,1],["Virginia House of Burgesses",1619,2],["First Navigation Act",1651,2],["King Philip's War begins",1675,2],["Pennsylvania founded",1681,2],["Zenger trial",1735,2],["Boston Massacre",1770,3],["Lexington and Concord",1775,3],["Battle of Saratoga",1777,3],["Treaty of Paris ends the Revolution",1783,3],["Shays' Rebellion",1786,3],["Whiskey Rebellion",1794,3],["Marbury v. Madison",1803,4],["Embargo Act",1807,4],["Hartford Convention",1814,4],["Tariff of Abominations",1828,4],["Nat Turner's rebellion",1831,4],["Panic of 1837",1837,4],["Texas annexed",1845,5],["Uncle Tom's Cabin published",1852,5],["Republican Party founded",1854,5],["Lincoln elected president",1860,5],["Battle of Gettysburg",1863,5],["13th Amendment ratified",1865,5],["14th Amendment ratified",1868,5],["Transcontinental Railroad completed",1869,6],["Chinese Exclusion Act",1882,6],["Haymarket affair",1886,6],["Dawes Act",1887,6],["Sherman Antitrust Act",1890,6],["Wounded Knee massacre",1890,6],["Pullman Strike",1894,6],["Plessy v. Ferguson",1896,6],["Spanish-American War",1898,7],["Pure Food and Drug Act",1906,7],["Lusitania sunk",1915,7],["U.S. enters World War I",1917,7],["19th Amendment ratified",1920,7],["Stock market crash",1929,7],["Social Security Act",1935,7],["Pearl Harbor attacked",1941,7],["D-Day",1944,7],["Atomic bombs dropped on Japan",1945,7],["Truman Doctrine",1947,8],["Korean War begins",1950,8],["Brown v. Board of Education",1954,8],["Montgomery Bus Boycott",1955,8],["Sputnik launched",1957,8],["Cuban Missile Crisis",1962,8],["Civil Rights Act",1964,8],["Voting Rights Act",1965,8],["Nixon visits China",1972,8],["Nixon resigns",1974,8],["Reagan elected",1980,9],["Berlin Wall falls",1989,9],["Soviet Union dissolves",1991,9],["NAFTA takes effect",1994,9],["September 11 attacks",2001,9],["Iraq War begins",2003,9],["Financial crisis",2008,9],["Affordable Care Act signed",2010,9]];
+const RANKS=[[0,"Tabula Rasa"],[500,"Minuteman"],[1000,"Founding Father"],[1500,"Chief Justice"],[2000,"The 5 Machine"]];
+const $=s=>document.querySelector(s);
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let sel=new Set([1,2,3,4,5,6,7,8,9]),S={},tm=null;
+function best(){try{return+localStorage.getItem("apush-best")||0}catch(e){return 0}}
+function saveBest(v){try{localStorage.setItem("apush-best",v)}catch(e){}}
+function menu(){
+ clearInterval(tm);
+ $("#app").innerHTML=`<h1>🦅 APUSH Arcade</h1><p class="sub">Periods 1–9 · 1491–today. Three lives. Build streaks. Beat the clock.</p>
+ <div class="card"><div class="tag">Pick your periods</div><div class="chips">${[1,2,3,4,5,6,7,8,9].map(p=>`<button class="chip ${sel.has(p)?"on":""}" data-p="${p}">${PN[p]}</button>`).join("")}</div></div>
+ <button class="btn main" data-m="q">⚔️ Battle Quiz<small>10 questions · 20 sec each · 50/50 power-up</small></button>
+ <button class="btn main" data-m="c">⏳ Which Came First?<small>10 rounds · 12 sec each · pure chronology</small></button>
+ <button class="btn main" data-m="s">✍️ SAQ Practice<small>3 short-answer prompts · write it, then self-check</small></button>
+ <p class="sub" style="margin-top:16px">🏆 Best score: ${best()}</p><div class="card"><div class="tag">Nickname (the whole class sees this)</div><input id="nick" maxlength="16" placeholder="Pick a nickname" value="${esc(myName())}"></div><div id="lb"></div>`;
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const p=+b.dataset.p;if(sel.has(p)){if(sel.size>1)sel.delete(p)}else sel.add(p);menu()});
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>start(b.dataset.m));
+ nameInit();renderLB();
+}
+const T={
+1:['Conquistador|Spanish soldier-explorer who conquered Native empires','Taíno|Caribbean people first met by Columbus','Hernando de Soto|Spanish explorer who crossed the Southeast and reached the Mississippi','Francisco Coronado|Spanish explorer who searched the Southwest for golden cities','Jacques Cartier|French explorer of the St. Lawrence River','Atlantic slave trade|Forced transport of Africans to labor in the Americas, begun by the Portuguese','Reconquista|Christian campaign to retake Iberia from Muslim rule','Ponce de León|Spanish explorer of Puerto Rico and Florida','Tenochtitlán|Aztec capital built on an island in a lake','Viceroy|Official who ruled New Spain on behalf of the Spanish king'],
+2:['Puritans|English Protestants who sought to purify the Church of England','Pilgrims|Separatists who founded Plymouth Colony','Quakers|Pacifist sect that believed in an inner light','Squanto|Patuxet man who taught the Pilgrims to farm','Powhatan Confederacy|Native alliance in the Virginia tidewater near Jamestown','John Winthrop|Massachusetts Bay governor who envisioned a city upon a hill','Town meeting|Local New England assembly of voting residents','Royal colony|Colony governed by a governor appointed by the king','Proprietary colony|Colony granted by the king to an individual owner','Plantation|Large farm using forced labor to grow cash crops','Pequot War|1637 conflict that crushed a Native nation in New England','Peter Stuyvesant|Last Dutch governor of New Netherland','Glorious Revolution|1688 overthrow of James II that strengthened Parliament'],
+3:['Sons of Liberty|Secret group that organized protests against British taxes','Stamp Act Congress|1765 colonial meeting that protested taxation without representation','Valley Forge|Winter camp where the Continental Army endured severe hardship','Hessians|German soldiers hired by Britain to fight in America','Marquis de Lafayette|French aristocrat who aided the patriot cause','Treaty of Alliance|1778 pact that brought France into the war','Land Ordinance of 1785|Surveyed western land into townships and reserved land for schools','Virginia Plan|Constitutional proposal basing representation on population','New Jersey Plan|Constitutional proposal giving each state equal votes','Electoral College|Body of electors that formally chooses the president','Federalist Papers|Essays by Hamilton, Madison and Jay defending the Constitution','Bill of Rights|First ten amendments protecting individual liberties','Judiciary Act of 1789|Law that created the federal court system','Democratic-Republicans|Party led by Jefferson that favored agrarian interests and limited government','Pinckney Treaty|1795 agreement letting Americans navigate the Mississippi','Federalists|Party led by Hamilton favoring a strong central government','Thomas Jefferson|Principal author of the Declaration of Independence','Paul Revere|Patriot rider who warned of approaching British troops'],
+4:['Corrupt bargain|Accusation that Adams and Clay made a deal in the 1824 election','Spoils system|Practice of rewarding supporters with government jobs','Tecumseh|Shawnee leader who built a pan-Native alliance against settlers','Treaty of Ghent|1814 agreement that ended the War of 1812','Samuel Slater|Brought British textile know-how to American mills','Robert Fulton|Built the first commercially successful steamboat','Cyrus McCormick|Inventor of the mechanical reaper','Interchangeable parts|Standardized pieces that made mass production possible','Joseph Smith|Founder of the Mormon church','Dorothea Dix|Reformer who campaigned for humane care of the mentally ill','Frederick Douglass|Escaped slave and powerful abolitionist speaker','Sojourner Truth|Former slave who championed abolition and women rights','Henry David Thoreau|Transcendentalist who wrote Walden and urged civil disobedience','Texas Revolution|1836 war in which Texans broke from Mexico','Oregon Trail|Overland route used by settlers heading west','Henry Clay|Kentucky senator known as the Great Compromiser','John C. Calhoun|South Carolinian who defended nullification and slavery','Trail of Tears|Forced march of Cherokee people to Indian Territory'],
+5:['Border states|Slave states such as Kentucky and Missouri that stayed in the Union','Harriet Tubman|Escaped slave who guided others north on the Underground Railroad','Harriet Beecher Stowe|Author of the 1852 antislavery novel about Uncle Tom','Stephen Douglas|Illinois senator who championed popular sovereignty','Jefferson Davis|President of the Confederate States','Robert E. Lee|Commanding general of the Army of Northern Virginia','Ulysses S. Grant|Union general who received the Confederate surrender at Appomattox','Confederacy|Government formed by the seceding Southern states','Gettysburg Address|Lincoln speech tying the war to equality and a new birth of freedom','Habeas corpus|Protection against unlawful detention that Lincoln suspended in places','Draft riots|1863 New York protests against conscription','Carpetbaggers|Northerners who moved South during Reconstruction','Scalawags|Southern whites who cooperated with Reconstruction governments','Hiram Revels|First African American in the U.S. Senate','Tenure of Office Act|Law whose violation led to the impeachment of Andrew Johnson','Redeemers|Southern Democrats who regained power as Reconstruction ended','Homestead Act|1862 law granting 160 acres to western settlers'],
+6:['Gilded Age|Era of rapid growth that masked corruption and inequality','Robber barons|Critics label for ruthless industrial tycoons','John D. Rockefeller|Oil magnate who founded Standard Oil','J.P. Morgan|Financier who organized U.S. Steel','Cornelius Vanderbilt|Shipping and railroad magnate','Trust|Combination of firms that reduces competition','Laissez-faire|Belief in minimal government interference in the economy','Thomas Edison|Inventor of the practical light bulb and phonograph','Tenement|Crowded, poorly built urban housing for the poor','Political machine|Organization that traded jobs and services for votes','Boss Tweed|Corrupt leader of New York Tammany Hall','Pendleton Act|1883 law creating a merit-based civil service','Interstate Commerce Act|1887 law that began regulating railroads','Settlement house|Community center that aided immigrants, such as Hull House','Jane Addams|Founder of Hull House','Ellis Island|New York immigration station that opened in 1892','Nativism|Preference for native-born over immigrants','Knights of Labor|Union that welcomed skilled and unskilled workers','Homestead Strike|1892 steelworkers clash with Pinkerton guards','Frederick Jackson Turner|Historian who argued the frontier shaped American democracy','Grange|Farmers organization that lobbied against railroad abuses','Bimetallism|Currency system based on both gold and silver','William Jennings Bryan|Populist-backed candidate known for the Cross of Gold speech','Booker T. Washington|Educator who urged Black self-help at Tuskegee','Ida B. Wells|Journalist who crusaded against lynching','Poll tax|Fee required to vote that kept poor citizens from the polls','Sitting Bull|Lakota leader who fought at Little Bighorn'],
+7:['Imperialism|Policy of extending control over other lands','Yellow journalism|Sensational reporting that inflamed support for war in 1898','Platt Amendment|Gave the U.S. the right to intervene in Cuba','Open Door Policy|Called for equal trade access to China','Panama Canal|Waterway linking two oceans, completed in 1914','Dollar diplomacy|Using American investment to extend influence abroad','Square Deal|Progressive program promising fairness for consumers, workers and business','Federal Reserve Act|1913 law creating a central banking system','Jacob Riis|Photographer who exposed slum conditions in New York','Prohibition|Ban on alcohol under the 18th Amendment','Sacco and Vanzetti|Italian anarchists whose trial reflected Red Scare fears','Red Scare|Post-World War I fear of communists and radicals','Quota Acts|1920s laws limiting immigration by national origin','Flappers|Young women who challenged 1920s social norms','Marcus Garvey|Leader of a Black pride and back-to-Africa movement','Charles Lindbergh|First pilot to fly solo across the Atlantic','Dust Bowl|Plains region devastated by drought and wind erosion','Hoovervilles|Shantytowns named for the president blamed for the Depression','Bonus Army|Veterans who marched on Washington in 1932','Hundred Days|Early burst of New Deal legislation in 1933','Civilian Conservation Corps|New Deal program employing young men on conservation work','Tennessee Valley Authority|New Deal agency providing power and flood control in the South','Wagner Act|1935 law protecting the right of workers to organize','Lend-Lease|1941 program sending war supplies to the Allies','Manhattan Project|Secret program that built the atomic bomb','Rosie the Riveter|Symbol of women working in wartime industry','Tuskegee Airmen|African American fighter pilots of World War II','Battle of Midway|1942 naval victory that turned the Pacific war','Holocaust|Nazi genocide of six million Jews'],
+8:['Iron Curtain|Phrase for the Cold War divide of Europe','NATO|1949 alliance of Western nations against Soviet expansion','Warsaw Pact|Soviet-led military alliance of Eastern Europe','Berlin Airlift|1948 supply of West Berlin by air during a Soviet blockade','Domino theory|Belief that one country falling to communism would topple its neighbors','Sputnik|Soviet satellite whose 1957 launch shocked Americans','Interstate Highway Act|1956 law funding a national highway system','Levittown|Mass-produced postwar suburb on Long Island','GI Bill|Law giving veterans education and housing benefits','Baby boom|Postwar surge in birth rates','Little Rock Nine|Black students who integrated an Arkansas high school','SNCC|Student group that organized sit-ins and Freedom Summer','Malcolm X|Nation of Islam spokesman who urged Black self-defense','Black Power|1960s movement stressing racial pride and self-determination','Letter from Birmingham Jail|Written defense of nonviolent protest by Martin Luther King Jr.','March on Washington|1963 rally featuring the I Have a Dream speech','Betty Friedan|Author of The Feminine Mystique','Equal Rights Amendment|Proposed amendment barring sex discrimination that was never ratified','Tet Offensive|1968 attack that shook U.S. confidence in the Vietnam War','Vietnamization|Nixon plan to shift fighting to South Vietnamese forces','War Powers Act|1973 law limiting presidential war-making','Détente|Easing of Cold War tensions in the 1970s','Silent majority|Nixon term for moderate Americans who backed him','Stagflation|1970s mix of stagnant growth and high inflation','Roe v. Wade|1973 Supreme Court decision on abortion rights','Camp David Accords|1978 Egypt-Israel agreement brokered by Carter','Rosa Parks|Seamstress whose arrest sparked the Montgomery boycott'],
+9:['Reaganomics|Mix of tax cuts, deregulation and defense spending under Reagan','Iran-Contra affair|Scandal over secret arms sales to Iran that funded Nicaraguan rebels','Strategic Defense Initiative|Proposed missile-defense system promoted by Reagan','Glasnost|Soviet policy of openness under Gorbachev','Contract with America|1994 Republican platform led by Newt Gingrich','Bush v. Gore|2000 Supreme Court case that effectively decided the presidential election','Department of Homeland Security|Agency created after 9/11 to coordinate domestic security','Taliban|Afghan regime that sheltered al-Qaeda before 2001','Al-Qaeda|Terror network behind the 9/11 attacks','Bush Doctrine|Policy of preemptive action against perceived threats','Hurricane Katrina|2005 storm that devastated New Orleans','Great Recession|Severe downturn that followed the 2008 financial crisis','TARP|2008 bailout program for troubled banks','Barack Obama|First African American president','Tea Party|Movement favoring lower taxes and limited government','Occupy Wall Street|2011 protest movement against economic inequality','Dodd-Frank Act|2010 law that tightened financial regulation','Globalization|Growing worldwide economic and cultural connection','Social media|Online platforms that reshaped communication and politics','Rust Belt|Industrial region hurt by deindustrialization']
+};
+(function(){for(const p in T){const c=T[p].map(s=>s.split('|'));c.forEach((x,i)=>{const g=p+x[0],o=c.filter((_,j)=>j!=i);Q.push([+p,'Which term matches: '+x[1]+'?',[x[0],...sh(o).slice(0,3).map(y=>y[0])],x[0]+': '+x[1]+'.',g]);Q.push([+p,'What best describes '+x[0]+'?',[x[1],...sh(o).slice(0,3).map(y=>y[1])],x[0]+': '+x[1]+'.',g])})}})();
+function uniq(a){const u=new Set();return a.filter(x=>{const g=x[4];return g?(u.has(g)?false:(u.add(g),true)):true})}
+function seenSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}}
+function drawN(arr,k,n){
+ let s=seenSet(k),r=uniq(sh(arr.filter(x=>!s.has(x[1])))).slice(0,n);
+ if(r.length<n){s=new Set();r=uniq(r.concat(sh(arr.filter(x=>!r.includes(x))))).slice(0,n)}
+ r.forEach(x=>s.add(x[1]));
+ try{localStorage.setItem(k,JSON.stringify([...s]))}catch(e){}
+ return r}
+function start(m){
+ let R=[];
+ if(m=="s"){R=drawN(SQ.filter(s=>sel.has(s[0])),"apush-seens",3)}
+ else if(m=="q"){R=drawN(Q.filter(q=>sel.has(q[0])),"apush-seenq",10).map(q=>({p:q[0],q:q[1],o:sh(q[2].map((t,i)=>({t,c:i==0}))),why:q[3]}))}
+ else{const pool=E.filter(e=>sel.has(e[2]));
+  if(pool.length<2){alert("Pick more periods for this mode");return}
+  for(let i=0;i<10;i++){const s=sh(pool),a=s[0],c=s.filter(e=>e[1]!=a[1]),b=c.find(e=>Math.abs(e[1]-a[1])<=60)||c[0];R.push({a,b})}}
+ S={m,R,i:0,lives:3,score:0,streak:0,ok:0,miss:[],hint:true,lock:false};show();
+}
+function showS(){
+ const r=S.R[S.i];S.lock=false;
+ $("#app").innerHTML=`<div class="top"><span>✍️ SAQ</span><span>${S.score} pts</span><span class="tag">${S.i+1}/${S.R.length}</span></div><div class="card"><div class="tag">${PN[r[0]]}</div><div class="q">${r[1]}</div>${r[2].map((p,k)=>`<p style="margin:12px 0 0"><b>${p}</b></p><textarea id="t${k}" rows="3" placeholder="Write your answer..."></textarea>`).join("")}<div id="fb"><button class="btn main" id="chk">Check against the model answer</button></div></div>`;
+ $("#chk").onclick=()=>{
+  const ok=[0,0,0],last=S.i==S.R.length-1;
+  $("#fb").innerHTML=`<div class="why">${r[3].map((m,k)=>`<div class="miss"><b>Part ${"abc"[k]} model:</b> ${m}<br><button class="chip" data-k="${k}">Mark as correct</button></div>`).join("")}<p class="sub">Be honest: mark each part where you made the same point. Other correct answers count too.</p></div><button class="btn main" id="nx">${last?"See results":"Next →"}</button>`;
+  document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;ok[k]^=1;b.classList.toggle("on",!!ok[k]);b.textContent=ok[k]?"✅ Marked correct":"Mark as correct"});
+  $("#nx").onclick=()=>{const n=ok[0]+ok[1]+ok[2];S.score+=n*150;S.ok+=n;if(n<3)S.miss.push(r);if(last)end();else{S.i++;show()}};
+ };
+}
+function show(){
+ if(S.m=="s")return showS();
+ const r=S.R[S.i],q=S.m=="q",T=q?20:12;S.lock=false;S.t=T;S.left=T;
+ let body;
+ if(q)body=`<div class="tag">${PN[r.p]}</div><div class="q">${r.q}</div><div id="opts">${r.o.map((o,k)=>`<button class="btn" data-k="${k}">${o.t}</button>`).join("")}</div>${S.hint?`<button class="link" id="hint">Use 50/50 (1 left)</button>`:""}`;
+ else body=`<div class="tag">Which happened first?</div><div id="opts">${[r.a,r.b].map((e,k)=>`<button class="btn" data-k="${k}">${e[0]}</button>`).join("")}</div>`;
+ $("#app").innerHTML=`<div class="top"><span>${"❤️".repeat(S.lives)}${"🖤".repeat(3-S.lives)}</span><span>🔥 ${S.streak}</span><span>${S.score} pts</span><span class="tag">${S.i+1}/${S.R.length}</span></div><div class="bar"><i id="tb"></i></div><div class="card">${body}<div id="fb"></div></div>`;
+ document.querySelectorAll("#opts .btn").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+ const h=$("#hint");if(h)h.onclick=()=>{S.hint=false;h.remove();let n=0;document.querySelectorAll("#opts .btn").forEach((b,k)=>{if(!r.o[k].c&&n<2){b.classList.add("gone");b.disabled=true;n++}})};
+ clearInterval(tm);tm=setInterval(()=>{S.left-=.1;$("#tb").style.width=Math.max(0,S.left/S.t*100)+"%";if(S.left<=0)pick(-1)},100);
+}
+function pick(k){
+ if(S.lock)return;S.lock=true;clearInterval(tm);
+ const r=S.R[S.i],q=S.m=="q",bs=document.querySelectorAll("#opts .btn");
+ let right,fact;
+ if(q){right=k>=0&&r.o[k].c;bs.forEach((b,j)=>{b.disabled=true;if(r.o[j].c)b.classList.add("ok");else if(j==k)b.classList.add("no")});fact=r.why}
+ else{const first=r.a[1]<r.b[1]?0:1;right=k==first;bs.forEach((b,j)=>{b.disabled=true;if(j==first)b.classList.add("ok");else if(j==k)b.classList.add("no")});fact=`${r.a[0]}: <b>${r.a[1]}</b><br>${r.b[0]}: <b>${r.b[1]}</b>`}
+ if(right){const pts=100+Math.min(S.streak,5)*20+Math.round(S.left*3);S.score+=pts;S.streak++;S.ok++;fact=`<b>✅ +${pts}</b><br>`+fact}
+ else{S.lives--;S.streak=0;S.miss.push(r);fact=`<b>${k<0?"⏰ Time's up":"❌ Not quite"}</b><br>`+fact}
+ const last=S.lives<=0||S.i==S.R.length-1;
+ $("#fb").innerHTML=`<div class="why">${fact}</div><button class="btn main" id="nx">${last?"See results":"Next →"}</button>`;
+ $("#nx").onclick=()=>{if(last)end();else{S.i++;show()}};
+}
+function end(){
+ const b=best(),nb=S.score>b;if(nb)saveBest(S.score);submit(S.score);
+ const rk=RANKS.filter(r=>S.score>=r[0]).pop()[1],n=S.i+1-(S.lives<=0&&S.i<S.R.length-1?0:0);
+ const mi=S.miss.map(r=>S.m=="s"?`<div class="miss"><b>${r[1]}</b><br>${r[3].join("<br>")}</div>`:S.m=="q"?`<div class="miss"><b>${r.q}</b><br>→ ${r.o.find(o=>o.c).t}</div>`:`<div class="miss">${r.a[0]} (${r.a[1]}) vs ${r.b[0]} (${r.b[1]})</div>`).join("");
+ $("#app").innerHTML=`<div class="card" style="text-align:center"><div class="tag">${S.lives<=0?"Out of lives":"Round complete"}</div><p class="big">${S.score}</p><div style="font-size:1.3rem;font-weight:700">${rk}</div><p class="sub">${S.ok} correct · ${nb?"🎉 New best!":"Best: "+b}</p></div>
+ <button class="btn main" id="again">Play again</button><button class="btn" id="mn">Menu · periods · leaderboard</button>
+ ${S.miss.length?`<div class="card" style="margin-top:14px"><div class="tag">Review what you missed</div>${mi}</div>`:""}`;
+ $("#again").onclick=()=>start(S.m);$("#mn").onclick=menu;
+}
+let DB=null,UID=null,LB=[],tab="best",dbState="loading";
+const NK="apush-name";
+function myName(){try{return localStorage.getItem(NK)||""}catch(e){return""}}
+function clean(s){return String(s||"").replace(/[<>&"']/g,"").trim().slice(0,16)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function initDB(){
+ const lt=setTimeout(()=>{if(dbState=="loading"){dbState="off";renderLB()}},10000);
+ try{
+  if(typeof claude=="undefined")throw 0;
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user)throw 0;
+  UID=await user.id();if(!UID)throw 0;
+  DB=db;
+  DB.collection("scores").limit(200).onSnapshot(s=>{clearTimeout(lt);dbState="on";LB=s.docs.map(d=>({id:d.id,...d.data()}));renderLB()},()=>{clearTimeout(lt);dbState="off";renderLB()});
+ }catch(e){clearTimeout(lt);dbState="off";renderLB()}
+}
+async function submit(score,sync){
+ const nm=clean(myName());
+ if(!DB||!UID||!nm||dbState!="on")return;
+ try{
+  const ref=DB.doc("scores/"+UID),snap=await ref.get(),o=snap.exists?snap.data():(LB.find(r=>r.id==UID)||{});
+  await ref.set({name:nm,best:Math.max(o.best||0,score),pts:(o.pts||0)+(sync?0:score),plays:(o.plays||0)+(sync?0:1),t:Date.now()});
+ }catch(e){}
+}
+function nameInit(){
+ const i=$("#nick");if(!i)return;
+ i.onchange=()=>{const n=clean(i.value);i.value=n;try{localStorage.setItem(NK,n)}catch(e){}
+  if(n&&DB&&UID){if(best()>0)submit(best(),true);else if(LB.some(r=>r.id==UID))DB.doc("scores/"+UID).update({name:n}).catch(()=>{})}}
+}
+function renderLB(){
+ const el=$("#lb");if(!el)return;
+ if(dbState!="on"){el.innerHTML=`<div class="card"><div class="tag">🏆 Class leaderboard</div><p class="sub" style="margin:8px 0 0">${dbState=="loading"?"Loading…":"Open the class link while signed in to join the leaderboard."}</p></div>`;return}
+ const k=tab=="best"?"best":"pts",all=LB.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k]),rows=all.slice(0,10),mi=all.findIndex(r=>r.id==UID);
+ el.innerHTML=`<div class="card"><div class="tag">🏆 Class leaderboard</div><div class="chips"><button class="chip ${tab=="best"?"on":""}" data-t="best">Best run</button><button class="chip ${tab=="pts"?"on":""}" data-t="pts">Total XP</button></div>${rows.length?rows.map((r,i)=>`<div class="miss lbrow ${r.id==UID?"me":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(r.name||"Anon")}</span><b>${r[k]}</b></div>`).join(""):`<p class="sub">No scores yet. Be the first!</p>`}${mi>9?`<div class="miss lbrow me"><span>${mi+1}. You</span><b>${all[mi][k]}</b></div>`:""}</div>`;
+ el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderLB()});
+}
+menu();initDB();
+</script>
+</body>
+</html>
